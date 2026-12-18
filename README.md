@@ -2,7 +2,7 @@
 
 스마트팩토리 프로젝트에서 [DNTR](https://github.com/hoiliu-0801/DNTR)의 특징 피라미드와 Transformer 기반 검출기를 살펴보기 위한 작업 공간입니다. 데이터 설정부터 학습과 평가까지 [MMDetection](https://github.com/open-mmlab/mmdetection) 기반 구현을 따라갈 수 있습니다.
 
-## 코드 읽는 순서
+## 1. 모델 구성을 바꿀 때의 출발점
 
 | 단계 | 파일 | 확인할 내용 |
 | --- | --- | --- |
@@ -11,25 +11,42 @@
 | 학습 | [train.py](mmdet-dntr/tools/train.py) | 모델 설정, 저장 위치, 체크포인트 |
 | 평가 | [test.py](mmdet-dntr/tools/test.py) | 가중치 로딩과 경계 상자 평가 |
 
-## 실행
+[기본 설정](mmdet-dntr/configs/aitod-dntr/aitod_DNTR_mask.py)은 데이터 설정과 학습 스케줄을 상속합니다. 데이터 위치를 바꿀 때는 상속한 데이터 설정을, 검출기 구성을 바꿀 때는 모델 설정을 먼저 확인합니다.
 
-[하위 프로젝트의 환경 안내](mmdet-dntr/README.md)를 참고해 MMDetection 2.x와 호환되는 PyTorch·MMCV 환경을 준비합니다. AI-TOD 데이터와 가중치는 별도로 내려받아야 합니다.
+## 2. 공통 환경 준비
+
+[하위 프로젝트 안내](mmdet-dntr/README.md)를 참고해 MMDetection 2.x와 호환되는 PyTorch·MMCV 환경을 준비합니다. AI-TOD 이미지와 주석은 별도로 준비해야 합니다. 저장소 루트에서 다음을 실행하고 이후 단계도 같은 디렉터리에서 진행합니다.
 
 ```sh
 cd mmdet-dntr
 python -m pip install -e .
+```
+
+## 3. 학습과 평가 중 필요한 단계 선택
+
+### 새 체크포인트를 만드는 경우
+
+```sh
 python tools/train.py configs/aitod-dntr/aitod_DNTR_mask.py --work-dir work_dirs/dntr
 ```
 
-이미 가중치가 있다면 학습을 건너뛰고 다음 명령의 가중치 경로를 실제 파일로 교체합니다.
+### 가중치가 준비된 경우
+
+체크포인트를 생성할 때 사용한 모델 구성과 클래스 수가 평가 설정과 일치해야 합니다. 다음 명령의 `latest.pth`는 사용할 가중치 파일로 바꿀 수 있습니다.
 
 ```sh
 python tools/test.py configs/aitod-dntr/aitod_DNTR_mask.py work_dirs/dntr/latest.pth --eval bbox
 ```
 
-여러 크기의 표본을 반복 평가하는 스크립트는 [onlydntr](https://github.com/skku970412/onlydntr)에서, AI-TODv2의 50장 평가 기록은 [별도 실험 저장소](https://github.com/skku970412/dntr_doligo_doligo)에서 볼 수 있습니다.
+## 4. 관련 저장소에서 결과 찾기
 
-## 원 논문의 비교 자료
+| 필요한 자료 | 저장소 |
+| --- | --- |
+| 표본 수를 지정하는 평가 스크립트 | [onlydntr](https://github.com/skku970412/onlydntr) |
+| AI-TODv1의 10장·50장 실행 기록 | [dntr_doligo_new](https://github.com/skku970412/dntr_doligo_new) |
+| AI-TODv2의 체크포인트 평가 | [dntr_doligo_doligo](https://github.com/skku970412/dntr_doligo_doligo) |
+
+## 5. 원 논문의 비교 자료
 
 아래 표는 [DNTR 원본 구현](https://github.com/hoiliu-0801/DNTR)에 수록된 수치입니다. 이 저장소에서 실행한 평가와 구분해 보세요.
 
